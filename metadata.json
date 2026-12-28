@@ -1,0 +1,6 @@
+{
+  "name": "Shivalinga",
+  "description": "Sacred 3D Shivalinga sanctum, complete Sanskrit and Hindi Shaiva Granthas, Agama Shastras, Tantra literature, interactive meditation with procedural audio chants, and AI-powered Shiv UI theme creation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
