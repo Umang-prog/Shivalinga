@@ -1,0 +1,216 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Shivalinga Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Accept Android SDK licenses & install required SDK
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ]; then
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [ -x "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+              "$SDKMANAGER" "platforms;android-37" || true
+            fi
+          fi
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npm run build
+
+      - name: Add and sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Generate Android icons, dark splash screens, and dark launch theme
+        run: |
+          command -v convert >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+
+          ICON="resources/icon.png"
+          RES="android/app/src/main/res"
+
+          if [ -f "$ICON" ]; then
+            declare -A LEGACY=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+            declare -A ADAPT=( [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
+
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              mkdir -p "$RES/mipmap-$d"
+              L=${LEGACY[$d]}
+              A=${ADAPT[$d]}
+              INNER=$(( A * 72 / 100 ))
+
+              convert "$ICON" -resize "${L}x${L}" "$RES/mipmap-$d/ic_launcher.png"
+              convert "$ICON" -resize "${L}x${L}" \
+                \( +clone -alpha extract -draw "fill black polygon 0,0 0,${L} ${L},${L} ${L},0 fill white circle $((L/2)),$((L/2)) $((L/2)),0" \) \
+                -alpha off -compose CopyOpacity -composite \
+                "$RES/mipmap-$d/ic_launcher_round.png"
+              convert -size "${A}x${A}" xc:'#0B0D14' \
+                \( "$ICON" -resize "${INNER}x${INNER}" \) -gravity center -composite \
+                "$RES/mipmap-$d/ic_launcher_foreground.png"
+            done
+
+            # Replace default white splash screens with dark Shivalinga splash screens
+            declare -A PORT=( [mdpi]="320x480" [hdpi]="480x800" [xhdpi]="720x1280" [xxhdpi]="960x1600" [xxxhdpi]="1280x1920" )
+            declare -A LAND=( [mdpi]="480x320" [hdpi]="800x480" [xhdpi]="1280x720" [xxhdpi]="1600x960" [xxxhdpi]="1920x1280" )
+
+            mkdir -p "$RES/drawable"
+            convert -size "1280x1920" xc:'#0B0D14' \
+              \( "$ICON" -resize "420x420" \) -gravity center -composite \
+              "$RES/drawable/splash.png"
+
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              mkdir -p "$RES/drawable-port-$d" "$RES/drawable-land-$d"
+              PW="${PORT[$d]%x*}"
+              LOGO=$(( PW * 42 / 100 ))
+              convert -size "${PORT[$d]}" xc:'#0B0D14' \
+                \( "$ICON" -resize "${LOGO}x${LOGO}" \) -gravity center -composite \
+                "$RES/drawable-port-$d/splash.png"
+              LH="${LAND[$d]#*x}"
+              LLOGO=$(( LH * 42 / 100 ))
+              convert -size "${LAND[$d]}" xc:'#0B0D14' \
+                \( "$ICON" -resize "${LLOGO}x${LLOGO}" \) -gravity center -composite \
+                "$RES/drawable-land-$d/splash.png"
+            done
+          fi
+
+          # Match adaptive icon background to cosmic midnight canvas
+          cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#0B0D14</color>
+          </resources>
+          EOF
+
+          # Patch AppTheme.NoActionBar so status/navigation bars and window start dark
+          python3 - <<'PY'
+          import pathlib, re
+          styles = pathlib.Path("android/app/src/main/res/values/styles.xml")
+          if styles.exists():
+              txt = styles.read_text(encoding="utf-8")
+              if "android:windowBackground" not in txt:
+                  txt = re.sub(
+                      r'(<style name="AppTheme\.NoActionBar"[^>]*>.*?)(\s*</style>)',
+                      r'\1\n        <item name="android:windowBackground">#0B0D14</item>'
+                      r'\n        <item name="android:statusBarColor">#0B0D14</item>'
+                      r'\n        <item name="android:navigationBarColor">#0B0D14</item>\2',
+                      txt,
+                      count=1,
+                      flags=re.DOTALL,
+                  )
+              if "windowSplashScreenBackground" not in txt:
+                  txt = re.sub(
+                      r'(<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?)(\s*</style>)',
+                      r'\1\n        <item name="android:windowBackground">#0B0D14</item>'
+                      r'\n        <item name="windowSplashScreenBackground">#0B0D14</item>\2',
+                      txt,
+                      count=1,
+                      flags=re.DOTALL,
+                  )
+              styles.write_text(txt, encoding="utf-8")
+          PY
+
+      - name: Build Debug APK (direct phone install)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Shivalinga-debug.apk
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shivalinga-Android-APK
+          path: Shivalinga-debug.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Check if release signing secrets are configured
+        id: check_secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KSP" ] && [ -n "$KA" ] && [ -n "$KP" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Signed Play Store Bundle (.aab) if secrets are set
+        if: steps.check_secrets.outputs.configured == 'true'
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 --decode > app/release.keystore
+          cat >> app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("KS_PASS")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASS")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../Shivalinga-release.aab
+          rm -f app/release.keystore
+
+      - name: Upload Signed Play Store AAB artifact
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shivalinga-PlayStore-AAB
+          path: Shivalinga-release.aab
+          retention-days: 30
+          if-no-files-found: error
