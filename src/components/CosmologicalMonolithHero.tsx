@@ -423,7 +423,7 @@ export const CosmologicalMonolithHero = memo(function CosmologicalMonolithHero({
       const effPX = pointerX || snap.pointerX;
       const effPY = pointerY || snap.pointerY;
 
-      const baseFacingYaw = variant === 'hero' ? -0.18 : -0.12;
+      const baseFacingYaw = variant === 'hero' ? -0.30 : -0.18;
       monolith.root.rotation.y =
         baseFacingYaw + Math.sin(elapsed * 0.18) * 0.14 + userOrbitYaw + effPX * 0.16;
       monolith.root.rotation.x = userOrbitPitch + effPY * 0.04;
