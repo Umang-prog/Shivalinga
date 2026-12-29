@@ -1,5 +1,9 @@
-import { memo } from 'react';
+import { Suspense, lazy, memo } from 'react';
 import { type UniverseId } from '../types/shiva';
+
+const SanctumAtmosphereCanvas = lazy(() =>
+  import('./SanctumAtmosphereCanvas').then((m) => ({ default: m.SanctumAtmosphereCanvas }))
+);
 
 /** Lightweight Shaiva / Shakta / Sangam cosmic emblems & universe-isolated backdrop */
 export const ShaivaMatrixEmblem = memo(function ShaivaMatrixEmblem({
@@ -117,6 +121,7 @@ const COSMIC_STARS: { cx: number; cy: number; r: number; o: number; alt?: boolea
 export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
   mode = 'dark',
   universe = 'shiva',
+  active = false,
 }: {
   mode?: 'dark' | 'bhojpatra';
   universe?: UniverseId;
@@ -137,6 +142,11 @@ export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
         }}
         aria-hidden="true"
       >
+        {active && (
+          <Suspense fallback={null}>
+            <SanctumAtmosphereCanvas mode="bhojpatra" universe={universe} />
+          </Suspense>
+        )}
         <div className="sanctum-grain absolute inset-0" />
       </div>
     );
@@ -186,6 +196,11 @@ export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
           />
         ))}
       </svg>
+      {active && (
+        <Suspense fallback={null}>
+          <SanctumAtmosphereCanvas mode="dark" universe={universe} />
+        </Suspense>
+      )}
       <div className="sanctum-grain absolute inset-0" />
     </div>
   );

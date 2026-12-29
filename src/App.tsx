@@ -6,6 +6,7 @@ import {
   NavMahakoshIcon,
   NavSadhanaIcon,
   NavSanctumIcon,
+  ShaivaMatrixEmblem,
   StaticCosmicBackdrop,
 } from './components/CosmicIcons';
 import { CosmicSplash } from './components/CosmicSplash';
@@ -598,14 +599,25 @@ export default function App() {
         </ErrorBoundary>
       )}
 
-      {/* Compact Sticky Top Universe Switcher Bar (Three-Way Isolation: Shiv | Shakti | Sangam) */}
-      <div
-        className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--dock-bg)]"
+      {/* Compact Native Frosted Top App Bar (Three-Way Isolation: Shiv | Shakti | Sangam) */}
+      <header
+        className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--dock-bg)] backdrop-blur-xl"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 min-h-[46px]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-2.5 min-h-[50px]">
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <ShaivaMatrixEmblem universe={activeUniverse} className="w-7 h-7 shrink-0" />
+            <span className="hidden sm:inline font-display text-sm font-semibold tracking-[0.12em] text-gold-sculpted whitespace-nowrap">
+              {activeUniverse === 'shakti'
+                ? 'ŚAKTI KOSHA'
+                : activeUniverse === 'sangam'
+                  ? 'SANGAM'
+                  : 'ŚIVA SANCTUM'}
+            </span>
+          </div>
+
           <div
-            className="inline-flex items-center p-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] min-w-0"
+            className="inline-flex items-center p-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)]/90 min-w-0"
             role="tablist"
             aria-label="Sacred Universe Switcher"
           >
@@ -619,7 +631,7 @@ export default function App() {
                   aria-selected={active}
                   title={opt.titleAttr}
                   onClick={() => handleSwitchUniverse(opt.id)}
-                  className={`min-h-[34px] px-3 sm:px-4 rounded-full text-[11.5px] sm:text-xs font-sans-ui font-medium whitespace-nowrap transition-all cursor-pointer ${
+                  className={`min-h-[34px] px-3 sm:px-4 rounded-[10px] text-[12px] font-sans-ui font-medium whitespace-nowrap transition-all cursor-pointer active:scale-[0.97] ${
                     active
                       ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold shadow-sm'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -639,26 +651,26 @@ export default function App() {
                   readingTheme: readingTheme === 'bhojpatra' ? 'dark' : 'bhojpatra',
                 })
               }
-              className="inline-flex items-center justify-center gap-1.5 min-w-[36px] min-h-[36px] px-2.5 sm:px-3 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-xs font-sans-ui font-medium text-[var(--gold)] hover:text-[var(--ink-primary)] hover:border-[var(--gold)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 sm:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)]/90 text-xs font-sans-ui font-medium text-[var(--gold)] hover:text-[var(--ink-primary)] hover:border-[var(--gold)] transition-colors whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97]"
               aria-label={isLight ? 'Switch to Cosmic Night' : 'Switch to Bhojpatra Ivory'}
               title={isLight ? 'Switch to Cosmic Night' : 'Switch to Bhojpatra Ivory'}
             >
-              {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{isLight ? 'Night' : 'Bhojpatra'}</span>
+              {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              <span className="hidden md:inline">{isLight ? 'Night' : 'Bhojpatra'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--gold)] hover:text-[var(--ink-primary)] hover:border-[var(--gold)] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)]/90 text-[var(--gold)] hover:text-[var(--ink-primary)] hover:border-[var(--gold)] transition-colors shrink-0 cursor-pointer active:scale-[0.97]"
               aria-label="Search active universe"
               title="Search active universe"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4" />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       <main className="relative z-10 flex-1">
         <ErrorBoundary label={`${activeUniverse} · ${view}`} resetKey={`${activeUniverse}:${view}`}>
@@ -682,6 +694,8 @@ export default function App() {
                 readingProgress={archive.readingProgress}
                 defaultLanguage={defaultLanguage}
                 readingTheme={readingTheme}
+                audioPlaying={audioPlaying}
+                onToggleAudio={handleToggleAudio}
                 onNavigate={handleNavigate}
               />
             )}
@@ -758,12 +772,12 @@ export default function App() {
         </ErrorBoundary>
       </main>
 
-      {/* 4-Chamber Persistent Bottom Navigation (Clean spacing on 375px portrait with zero clipping) */}
+      {/* 4-Chamber Native Frosted Bottom Tab Bar */}
       <nav
-        className="fixed bottom-0 inset-x-0 z-40 matrix-dock px-1.5 pt-1 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
+        className="fixed bottom-0 inset-x-0 z-40 matrix-dock backdrop-blur-xl px-2 pt-1 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
         aria-label="Primary Sanctum Navigation"
       >
-        <div className="max-w-lg mx-auto grid grid-cols-4 items-center gap-0.5">
+        <div className="max-w-lg mx-auto grid grid-cols-4 items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const active = view === item.id;
             return (
@@ -773,7 +787,7 @@ export default function App() {
                 onPointerEnter={() => prefetchChamber(item.id, activeUniverse)}
                 onFocus={() => prefetchChamber(item.id, activeUniverse)}
                 onClick={() => handleNavigate(item.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[46px] py-1 px-1 rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] py-1 px-1 rounded-xl transition-all cursor-pointer active:scale-[0.97] ${
                   active
                     ? 'text-[var(--saffron)] bg-[var(--saffron-soft)]'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'

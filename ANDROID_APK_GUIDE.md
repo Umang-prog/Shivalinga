@@ -1,24 +1,20 @@
-# Shivalinga — Android APK (GitHub Actions + Capacitor)
+# Shivalinga — Android APK (GitHub Push -> Direct Download)
 
-इस प्रोजेक्ट में अब **Android APK** ऑटोमैटिक बनाने के लिए GitHub Actions सेटअप तैयार है।
+इस प्रोजेक्ट में **GitHub Push** करते ही अपने आप Android `.apk` बनने और सीधे डाउनलोड होने का पूरा सेटअप तैयार है।
 
-## 1) सीधे फोन में इंस्टॉल करने के लिए `.apk` डाउनलोड करें
+## 1) Push करते ही Direct `.apk` कैसे डाउनलोड करें
 
-1. इस प्रोजेक्ट को **GitHub से सिंक (push)** कर दीजिए।
-2. अपना GitHub रिपॉजिटरी खोलिए और ऊपर **Actions** टैब पर क्लिक कीजिए।
-3. बाईं तरफ **Build Android APK** चुनिए।
-4. नई रन अपने आप शुरू हो जाएगी (न हो तो दाईं ओर **Run workflow** दबाइए)।
-5. 4–8 मिनट बाद जब रन हरे निशान (✓) से पूरी हो जाए, तो उस पर क्लिक करके नीचे **Artifacts** से **`Shivalinga-Android-APK`** डाउनलोड कीजिए।
-6. ZIP को अनज़िप करें — अंदर **`Shivalinga-debug.apk`** मिलेगी। इसे Android फोन में खोलकर **"Install from unknown sources"** की अनुमति देकर इंस्टॉल कर लें।
+1. नीचे चैट में दिए **Push to GitHub** बटन से अपना कोड GitHub रिपॉजिटरी पर push/sync करें।
+2. GitHub रिपॉजिटरी में अपने आप **Build Android APK** workflow (`main` या `master` branch पर) शुरू हो जाएगा (~4–7 मिनट)।
+3. Build पूरा होते ही आपको **दो जगह से APK** मिल जाएगी:
+   - **सबसे आसान (Direct APK, बिना ZIP के):** अपने GitHub रिपो के दाईं तरफ **Releases → `Shivalinga Android APK (Latest)`** खोलें और सीधे **`Shivalinga.apk`** डाउनलोड करें।
+   - **दूसरा तरीका (Actions Artifact):** GitHub पर **Actions → Build Android APK** के लेटेस्ट रन के नीचे **Artifacts → `Shivalinga-Android-APK`** डाउनलोड करके अनज़िप करें।
+4. डाउनलोड हुई **`Shivalinga.apk`** को Android फोन में खोलें और **"Install from unknown sources"** अनुमति देकर इंस्टॉल करें।
 
-> पूरा ग्रंथ कोष (तन्त्रालोक के सभी 37 आह्निक सहित), 3D शिवलिंग गर्भगृह, थीम्स और ऑडियो ध्यान ऐप के अंदर ही पैक होते हैं — इसलिए यह APK **ऑफलाइन** भी चलती है।
+## 2) Play Store `.aab` (Optional)
 
-## 2) भविष्य में Google Play Store के लिए `.aab` (Optional)
-
-अगर बाद में Play Store पर पब्लिश करना हो, तो अपने GitHub रिपो में **Settings → Secrets and variables → Actions** में ये 4 secrets जोड़ दें:
-- `ANDROID_KEYSTORE_BASE64` (आपकी `.jks` / `.keystore` फाइल का base64)
+अगर भविष्य में Play Store के लिए signed `.aab` चाहिए, तो GitHub repo में **Settings → Secrets and variables → Actions** में ये 4 secrets जोड़ दें:
+- `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
-
-इसके बाद **Actions** चलाने पर `.apk` के साथ-साथ साइन्ड **`Shivalinga-PlayStore-AAB`** (`.aab`) भी अपने आप बन जाएगा।

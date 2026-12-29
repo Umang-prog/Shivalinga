@@ -37,6 +37,7 @@ import {
   type ShaivaRealmId,
   type UserPreferences,
 } from '../types/shiva';
+import { resonanceControl } from '../three/resonanceState';
 
 const BookPageReader = lazy(() =>
   import('./BookPageReader').then((m) => ({ default: m.BookPageReader }))
@@ -477,9 +478,10 @@ export function GranthMahakoshView({
     (realmId: string) => {
       setSelectedRealm(realmId);
       setShelfSearch('');
+      resonanceControl.pulseNode({ universe, parampara: realmId, intensity: 1.0 });
       onRealmChange?.(realmId);
     },
-    [onRealmChange]
+    [onRealmChange, universe]
   );
 
   if (!isShakti && selectedWitness) {
@@ -533,7 +535,7 @@ export function GranthMahakoshView({
   const archivalCount = isShakti ? shaktiFolios.length || 3 : shivaWitnesses.length || 7;
 
   return (
-    <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
+    <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
       {/* Compact Library Masthead + Sub-Tab Switcher */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-0.5">
@@ -706,7 +708,7 @@ export function GranthMahakoshView({
               {/* Local Shelf Filter & Universe Search */}
               <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                 <div
-                  className={`flex-1 sm:flex-none rounded-full px-3.5 py-2 flex items-center gap-2 min-h-[42px] sm:w-52 border ${
+                  className={`flex-1 sm:flex-none rounded-xl px-3.5 py-2 flex items-center gap-2 min-h-[42px] sm:w-52 border ${
                     isShakti
                       ? 'bg-[#1E0E1B]/88 border-[#E6C27A]/40'
                       : 'bg-[#121520]/88 border-[#C9A255]/40'
@@ -735,7 +737,7 @@ export function GranthMahakoshView({
                 <button
                   type="button"
                   onClick={onOpenGlobalSearch}
-                  className={`min-h-[42px] px-4 rounded-full border text-xs font-sans-ui font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`min-h-[42px] px-4 rounded-xl border text-xs font-sans-ui font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     isShakti
                       ? 'border-[#E6C27A]/55 bg-[#1E0E1B]/88 text-[#E6C27A] hover:border-[#E0533C] hover:text-white'
                       : 'border-[#C9A255]/55 bg-[#121520]/88 text-[#E5C784] hover:border-[#D9822B] hover:text-white'

@@ -5,11 +5,16 @@ on:
   push:
     branches:
       - main
+      - master
     paths-ignore:
       - '**.md'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android:
@@ -109,6 +114,7 @@ jobs:
           fi
 
           # Match adaptive icon background to cosmic midnight canvas
+          mkdir -p "$RES/values"
           cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
@@ -149,15 +155,29 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Shivalinga-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Shivalinga.apk
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Shivalinga-Android-APK
-          path: Shivalinga-debug.apk
+          path: Shivalinga.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish direct APK download on GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-apk"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NOTES="Automated Android APK build from commit ${SHORT_SHA} (${GITHUB_REF_NAME}). Download Shivalinga.apk directly below and install on Android."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Shivalinga.apk --clobber
+            gh release edit "$TAG" --title "Shivalinga Android APK (Latest)" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" Shivalinga.apk --target "$GITHUB_SHA" --title "Shivalinga Android APK (Latest)" --notes "$NOTES" --latest
+          fi
 
       - name: Check if release signing secrets are configured
         id: check_secrets

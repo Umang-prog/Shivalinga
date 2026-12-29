@@ -1,4 +1,5 @@
 import { type SacredFrequency } from '../types/shiva';
+import { resonanceControl } from '../three/resonanceState';
 
 export class SacredAudioEngine {
   private ctx: AudioContext | null = null;
@@ -40,6 +41,14 @@ export class SacredAudioEngine {
 
   public getIsPlaying(): boolean {
     return this.isPlaying;
+  }
+
+  public isAnySacredAudioActive(): boolean {
+    return this.isPlaying || this.rainLevel > 0.01 || this.windLevel > 0.01;
+  }
+
+  private syncResonanceAudio(): void {
+    resonanceControl.setAudioPlaying(this.isAnySacredAudioActive());
   }
 
   public setVolume(nextVol: number): void {
@@ -105,6 +114,7 @@ export class SacredAudioEngine {
         if (this.rainLevel <= 0.01) this.stopRainLayer();
       }, 650);
     }
+    this.syncResonanceAudio();
   }
 
   public setWindLevel(level: number): void {
@@ -121,6 +131,7 @@ export class SacredAudioEngine {
         if (this.windLevel <= 0.01) this.stopWindLayer();
       }, 750);
     }
+    this.syncResonanceAudio();
   }
 
   public setAutoBellInterval(seconds: number): void {
@@ -140,6 +151,7 @@ export class SacredAudioEngine {
     this.stopRainLayer();
     this.stopWindLayer();
     this.stopAutoBellTimer();
+    this.syncResonanceAudio();
   }
 
   private createNoiseBuffer(ctx: AudioContext, kind: 'pink' | 'brown'): AudioBuffer {
@@ -351,6 +363,7 @@ export class SacredAudioEngine {
 
     this.droneGain = droneGain;
     this.isPlaying = true;
+    this.syncResonanceAudio();
 
     if (this.tanpuraEnabled) {
       this.startTanpuraLoop();
@@ -375,6 +388,7 @@ export class SacredAudioEngine {
     this.droneOscs = [];
     this.lfoOsc = null;
     this.isPlaying = false;
+    this.syncResonanceAudio();
 
     window.setTimeout(() => {
       oscsToStop.forEach((o) => {
@@ -517,6 +531,7 @@ export class SacredAudioEngine {
       osc.start(now);
       osc.stop(now + decay + 0.1);
     });
+    resonanceControl.triggerChantPulse(4.8, 0.9);
   }
 
   /** Organic wooden click when counting a Rudraksha Japa Mala bead */

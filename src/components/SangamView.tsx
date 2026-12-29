@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, memo, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -9,15 +9,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ShaivaMatrixEmblem } from './CosmicIcons';
-import { CornerBrackets, SacredSanctumMandala } from './CosmicOrnaments';
+import { CornerBrackets } from './CosmicOrnaments';
 import { LotusScrollDivider } from './BookOrnaments';
 import { TattvaEvolutionGraph } from './TattvaEvolutionGraph';
+import { resonanceControl } from '../three/resonanceState';
+
+const CosmologicalMonolithHero = lazy(() =>
+  import('./CosmologicalMonolithHero').then((m) => ({ default: m.CosmologicalMonolithHero }))
+);
 import {
   SANGAM_36_TATTVA_BRIDGES,
   SANGAM_CONFLUENCE_LINKS,
   SANGAM_DOCTRINES,
 } from '../data/sangamData';
-import { SANGAM_WORLD_SCENES } from '../data/shivaWorldArt';
 import {
   type AppView,
   type ShaktiRealmId,
@@ -93,125 +97,199 @@ export const SangamView = memo(function SangamView({
   };
 
   return (
-    <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-7 sm:space-y-9">
-      {/* Compact Confluence Header */}
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <ShaivaMatrixEmblem universe="sangam" className="w-9 h-9 shrink-0" />
-          <div className="min-w-0">
-            <span className="font-display text-base sm:text-lg font-semibold tracking-[0.14em] text-gold-sculpted whitespace-nowrap block leading-tight">
-              {mode === 'sanctum' ? 'ŚIVA–ŚAKTI SANGAM' : 'CONFLUENCE BRIDGE'}
-            </span>
-            <span className="text-[11px] font-sans-ui text-[var(--ink-muted)] tracking-[0.06em] block truncate">
-              {mode === 'sanctum'
-                ? 'शिव-शक्ति संगम · Prakāśa-Vimarśa Confluence'
-                : '३६ तत्व सेतु एवं अद्वैत संवाद · Dual-Pole Study'}
-            </span>
+    <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-5 sm:space-y-7">
+      {/* Compact Confluence Bar (Confluence mode only; Sanctum mode shows integrated HUD) */}
+      {mode !== 'sanctum' && (
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <ShaivaMatrixEmblem universe="sangam" className="w-8 h-8 shrink-0" />
+            <div className="min-w-0">
+              <span className="font-display text-base font-semibold tracking-[0.12em] text-gold-sculpted whitespace-nowrap block leading-tight">
+                CONFLUENCE BRIDGE
+              </span>
+              <span className="text-[11px] font-sans-ui text-[var(--ink-muted)] block truncate">
+                ३६ तत्व सेतु · Dual-Pole Study
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div
-          className="inline-flex items-center p-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface)] shrink-0"
-          role="group"
-          aria-label="Sangam exposition language"
-        >
-          <button
-            type="button"
-            onClick={() => setLang('hindi')}
-            className={`min-h-[34px] px-2.5 rounded-md text-[11px] font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
-              lang === 'hindi'
-                ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold'
-                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-            }`}
+          <div
+            className="inline-flex items-center p-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] shrink-0"
+            role="group"
+            aria-label="Sangam exposition language"
           >
-            हिन्दी
-          </button>
-          <button
-            type="button"
-            onClick={() => setLang('english')}
-            className={`min-h-[34px] px-2.5 rounded-md text-[11px] font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
-              lang === 'english'
-                ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold'
-                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            EN
-          </button>
-        </div>
-      </header>
+            <button
+              type="button"
+              onClick={() => setLang('hindi')}
+              className={`min-h-[36px] px-2.5 rounded-[9px] text-[11px] font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                lang === 'hindi'
+                  ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              हिन्दी
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('english')}
+              className={`min-h-[36px] px-2.5 rounded-[9px] text-[11px] font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                lang === 'english'
+                  ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+        </header>
+      )}
 
-      {/* Dual-Tone Confluence Hero Banner */}
+      {/* Dual-Tone Native App Confluence Shrine */}
       {mode === 'sanctum' && (
         <section
-          aria-label="Śiva-Śakti Sangam Hero"
-          className="relative rounded-[26px] overflow-hidden border border-[#D9B066]/45 bg-[#0F0B14] text-[#F6EEE4] shadow-[0_18px_48px_rgba(4,6,14,0.45)]"
+          aria-label="Śiva-Śakti Sangam Shrine"
+          className="relative rounded-[24px] overflow-hidden border border-[#D9B066]/38 bg-[#07050C] text-[#F6EEE4] shadow-[0_20px_52px_rgba(4,6,14,0.48)]"
         >
-          <img
-            src={SANGAM_WORLD_SCENES.confluenceHero}
-            alt="Dual-tone bronze and sindoor sacred Shatkona geometry uniting Shiva Prakasha and Shakti Vimarsha"
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-82"
-          />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(15,11,20,0.24) 0%, rgba(15,11,20,0.68) 52%, rgba(15,11,20,0.96) 100%)',
-            }}
-          />
-          <div
-            className="pointer-events-none absolute -right-24 -top-24 w-88 h-88 sm:w-[26rem] sm:h-[26rem] rounded-full sanctum-aura-breathe"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(217,176,102,0.18) 0%, rgba(223,108,71,0.09) 46%, transparent 72%)',
-            }}
-            aria-hidden="true"
-          />
-          <div className="pointer-events-none absolute -right-14 -top-12 w-64 h-64 sm:w-80 sm:h-80 opacity-30 cosmos-orbit-slow">
-            <SacredSanctumMandala />
+          <div className="absolute inset-0">
+            <Suspense fallback={null}>
+              <CosmologicalMonolithHero universe="sangam" variant="hero" interactive />
+            </Suspense>
           </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 md:hidden"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,6,14,0.52) 0%, rgba(8,6,14,0.08) 18%, transparent 50%, rgba(8,6,14,0.82) 72%, rgba(8,6,14,0.96) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden md:block absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(8,6,14,0.90) 0%, rgba(8,6,14,0.68) 34%, rgba(8,6,14,0.22) 56%, transparent 78%)',
+            }}
+          />
 
-          <div className="relative z-10 p-5 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6 min-h-[245px] sm:min-h-[275px]">
-            <div className="space-y-3 max-w-2xl">
-              <p className="font-devanagari text-xs sm:text-sm text-[#F3D49B] tracking-wide">
-                प्रकाश-विमर्श सामरस्यम् · शिव-शक्त्योरभेदः
-              </p>
-              <h1 className="text-2xl sm:text-4xl font-display font-semibold text-[#FBF2E2] leading-[1.15]">
-                The Confluence of Śiva &amp; Śakti
-              </h1>
-              <p className="text-xs sm:text-sm font-sans-ui text-[#D4C5BC] leading-relaxed">
-                Explore how 36 Cosmic Tattvas, Prakāśa–Vimarśa philosophy, and parallel Śaiva–Śākta texts converge into one undivided realization—keeping each library cleanly separate until you choose to cross.
-              </p>
+          <div className="pointer-events-none relative z-10 grid grid-cols-1 md:grid-cols-12 min-h-[468px] sm:min-h-[488px] md:min-h-[460px] lg:min-h-[490px]">
+            <div className="md:col-span-7 lg:col-span-6 xl:col-span-5 flex flex-col justify-between md:justify-center p-4 sm:p-7 lg:p-9 gap-6 min-w-0">
+              {/* Mobile Top Bar (Leaves central 3D dual-aspect Shivalinga open) */}
+              <div className="flex md:hidden items-center justify-between gap-3 pointer-events-auto w-full min-w-0">
+                <div className="flex items-center gap-2 text-xs leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] min-w-0">
+                  <span className="font-devanagari text-[13px] leading-snug text-[#F3D49B] truncate">
+                    शिव-शक्त्योरभेदः
+                  </span>
+                  <span aria-hidden="true" className="text-white/30 shrink-0">
+                    ·
+                  </span>
+                  <span className="font-sans-ui font-medium text-[#D4C5BC] tabular-nums shrink-0">
+                    36 Tattvas
+                  </span>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onChangeTab('tattvas')}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#DF6C47] text-[#FFF8F2] text-xs font-sans-ui font-semibold whitespace-nowrap shrink-0 hover:opacity-92 transition cursor-pointer"
+                <div
+                  className="inline-flex items-center p-0.5 rounded-xl border border-white/15 bg-[#0A0712]/72 backdrop-blur-md shrink-0"
+                  role="group"
+                  aria-label="Sangam exposition language"
                 >
-                  <Layers className="w-3.5 h-3.5" />
-                  36 Tattva Bridge
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeTab('doctrines')}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-[#D9B066]/65 bg-[#171220]/85 text-[#F6EEE4] text-xs font-sans-ui font-medium whitespace-nowrap shrink-0 hover:border-[#DF6C47] hover:text-[#F3D49B] transition-colors cursor-pointer"
-                >
-                  Doctrines &amp; Cross-Links
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setLang('hindi')}
+                    className={`min-h-[34px] px-2.5 rounded-[9px] text-[11px] font-sans-ui font-medium cursor-pointer transition-colors ${
+                      lang === 'hindi' ? 'bg-[#DF6C47] text-[#FFF8F2] font-semibold' : 'text-[#D4C5BC]'
+                    }`}
+                  >
+                    हिन्दी
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLang('english')}
+                    className={`min-h-[34px] px-2.5 rounded-[9px] text-[11px] font-sans-ui font-medium cursor-pointer transition-colors ${
+                      lang === 'english' ? 'bg-[#DF6C47] text-[#FFF8F2] font-semibold' : 'text-[#D4C5BC]'
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
+              {/* Unified Title, Subtitle & CTA Action Stack */}
+              <div className="pointer-events-auto mt-auto md:mt-0 w-full max-w-[432px] flex flex-col items-start gap-4 md:gap-5 min-w-0">
+                <div className="flex flex-col gap-1.5 sm:gap-2 w-full">
+                  <div className="hidden md:flex items-center justify-between gap-3 w-full">
+                    <div className="flex items-center gap-2 text-xs leading-none min-w-0">
+                      <span className="font-devanagari text-[13px] leading-snug text-[#F3D49B] truncate">
+                        प्रकाश-विमर्श सामरस्यम्
+                      </span>
+                      <span aria-hidden="true" className="text-white/30 shrink-0">
+                        ·
+                      </span>
+                      <span className="font-sans-ui font-medium text-[#D4C5BC] tabular-nums shrink-0">
+                        36 Tattvas
+                      </span>
+                    </div>
+
+                    <div
+                      className="inline-flex items-center p-0.5 rounded-xl border border-white/14 bg-white/[0.05] shrink-0"
+                      role="group"
+                      aria-label="Sangam exposition language"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setLang('hindi')}
+                        className={`min-h-[30px] px-2.5 rounded-[8px] text-[11px] font-sans-ui font-medium cursor-pointer transition-colors ${
+                          lang === 'hindi' ? 'bg-[#DF6C47] text-[#FFF8F2] font-semibold' : 'text-[#D4C5BC]'
+                        }`}
+                      >
+                        हिन्दी
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLang('english')}
+                        className={`min-h-[30px] px-2.5 rounded-[8px] text-[11px] font-sans-ui font-medium cursor-pointer transition-colors ${
+                          lang === 'english' ? 'bg-[#DF6C47] text-[#FFF8F2] font-semibold' : 'text-[#D4C5BC]'
+                        }`}
+                      >
+                        EN
+                      </button>
+                    </div>
+                  </div>
+
+                  <h1 className="text-[24px] sm:text-[28px] lg:text-[32px] font-display font-semibold tracking-[0.02em] text-[#FBF2E2] leading-[1.14]">
+                    Śiva–Śakti Sangam
+                  </h1>
+
+                  <p className="text-[13px] sm:text-sm font-sans-ui text-[#D4C5BC] leading-[1.55] max-w-[36ch]">
+                    Non-dual confluence of Prakāśa and Vimarśa across the 36 cosmic principles.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resonanceControl.pulseNode({ universe: 'sangam', chapterIdx: 0, intensity: 1.0 });
+                      onChangeTab('tattvas');
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] px-2.5 sm:px-5 rounded-xl bg-[#DF6C47] text-[#FFF8F2] text-xs sm:text-[13px] font-sans-ui font-semibold whitespace-nowrap transition-opacity hover:opacity-92 cursor-pointer active:scale-[0.98]"
+                  >
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    36 Tattvas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateLocal('sadhana')}
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] px-2.5 sm:px-4 rounded-xl border border-white/16 bg-white/[0.06] backdrop-blur-sm text-xs sm:text-[13px] font-sans-ui font-medium text-[#F3D49B] hover:border-[#D9B066]/55 hover:bg-white/[0.10] transition-colors whitespace-nowrap cursor-pointer active:scale-[0.98]"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    Sadhana
+                  </button>
+                </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigateLocal('sadhana')}
-              className="hidden sm:inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[#D9B066]/45 bg-[#171220]/85 text-xs font-sans-ui font-medium text-[#F3D49B] hover:border-[#DF6C47] transition-colors shrink-0 cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Samarasya Japa →
-            </button>
+            <div aria-hidden="true" className="hidden md:block md:col-span-5 lg:col-span-6 xl:col-span-7" />
           </div>
         </section>
       )}
@@ -288,7 +366,10 @@ export const SangamView = memo(function SangamView({
 
           <TattvaEvolutionGraph
             selectedTattva={activeGraphTattva}
-            onSelectTattva={(num) => setExpandedTattva(num)}
+            onSelectTattva={(num) => {
+              resonanceControl.pulseNode({ universe: 'sangam', chapterIdx: num, intensity: 0.9 });
+              setExpandedTattva(num);
+            }}
             tierFilter={tierFilter}
             lang={lang}
             onNavigateAcrossUniverse={onNavigateAcrossUniverse}
@@ -308,7 +389,10 @@ export const SangamView = memo(function SangamView({
                 >
                   <button
                     type="button"
-                    onClick={() => setExpandedTattva(open ? -1 : t.number)}
+                    onClick={() => {
+                      resonanceControl.pulseNode({ universe: 'sangam', chapterIdx: t.number, intensity: 0.85 });
+                      setExpandedTattva(open ? -1 : t.number);
+                    }}
                     className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">

@@ -217,7 +217,7 @@ export function MyArchiveView({
   const savedTotal = universe === 'sangam' ? bookmarkedDoctrines.length : bookmarkedEntries.length;
 
   return (
-    <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-8">
+    <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-7">
       {/* Atmospheric Personal Archive Header */}
       <header
         className="relative rounded-[24px] overflow-hidden border text-[#F4EDE0] shadow-[0_14px_36px_rgba(4,6,14,0.36)]"
@@ -287,7 +287,7 @@ export function MyArchiveView({
           <button
             type="button"
             onClick={onReplaySplash}
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full border border-[var(--border-subtle)] text-[11px] font-sans-ui text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-[var(--border-subtle)] text-[11px] font-sans-ui text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] whitespace-nowrap cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" /> Welcome Portal
           </button>

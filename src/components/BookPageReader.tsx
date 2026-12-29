@@ -33,6 +33,7 @@ import {
   type ScriptureVerse,
   type UserPreferences,
 } from '../types/shiva';
+import { resonanceControl } from '../three/resonanceState';
 import '../styles/printed-book.css';
 
 interface BookPageReaderProps {
@@ -232,8 +233,11 @@ export function BookPageReader({
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    resonanceControl.setReaderOpen(true);
     return () => {
       document.body.style.overflow = prevOverflow;
+      resonanceControl.setSwiping(false);
+      resonanceControl.setReaderOpen(false);
     };
   }, []);
 
@@ -769,6 +773,7 @@ export function BookPageReader({
 
   useEffect(() => {
     if (!currentPage) return;
+    resonanceControl.pulseNode({ chapterIdx: currentPage.chapterIdx, intensity: 0.65 });
     if (currentPage.isCoverPage) {
       anchorVerseIdRef.current = null;
       return;
@@ -830,6 +835,7 @@ export function BookPageReader({
       }
 
       isFlippingRef.current = true;
+      resonanceControl.setSwiping(true);
       setActiveTurn({
         dir,
         underPage,
@@ -867,6 +873,7 @@ export function BookPageReader({
         }
         setActiveTurn(null);
         clearTurnStyles();
+        resonanceControl.setSwiping(false);
       };
 
       const step = (now: number) => {
@@ -1025,6 +1032,7 @@ export function BookPageReader({
         return;
       }
       window.getSelection()?.removeAllRanges?.();
+      resonanceControl.setSwiping(true);
       const resolvedBase = animRef.current ? cancelOngoingTurn(true) : latestPageIdxRef.current;
       const touch = e.touches[0];
       const now = performance.now();
@@ -1074,6 +1082,9 @@ export function BookPageReader({
       touchStateRef.current = null;
       lastTouchEndedAtRef.current = performance.now();
       evaluateSwipeEnd(st, e.changedTouches[0]?.clientX, false);
+      if (!isFlippingRef.current) {
+        resonanceControl.setSwiping(false);
+      }
     };
 
     const onNativeTouchCancel = () => {
@@ -1081,6 +1092,9 @@ export function BookPageReader({
       touchStateRef.current = null;
       lastTouchEndedAtRef.current = performance.now();
       evaluateSwipeEnd(st, st?.lastX, true);
+      if (!isFlippingRef.current) {
+        resonanceControl.setSwiping(false);
+      }
     };
 
     el.addEventListener('touchstart', onNativeTouchStart, { passive: true });

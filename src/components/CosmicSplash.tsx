@@ -1,122 +1,54 @@
+import { Suspense, lazy } from 'react';
+import { SHAKTI_CATALOG, SHIVA_CATALOG } from '../data/sanctumCatalog';
+
+const CosmologicalMonolithHero = lazy(() =>
+  import('./CosmologicalMonolithHero').then((m) => ({ default: m.CosmologicalMonolithHero }))
+);
 
 interface CosmicSplashProps {
   onEnter: () => void;
 }
 
 export function CosmicSplash({ onEnter }: CosmicSplashProps) {
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-10 sm:py-12 bg-[#0B0D14] text-[#F4EDE0] text-center overflow-hidden">
-      {/* Immersive Kailasa Cosmic Nebula Panorama Backdrop + 3D Sanctum Embers */}
-      <div className="pointer-events-none absolute inset-0">
-        <img
-          src="/src/assets/images/opt/scene_kailasa_hero.webp"
-          alt="Celestial panorama of Mount Kailasa beneath cosmic nebula and crescent moon"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center opacity-45"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 42%, rgba(11,13,20,0.38) 0%, rgba(11,13,20,0.88) 72%, #07090F 100%)',
-          }}
-        />
-      </div>
+  const totalGranths = SHIVA_CATALOG.length + SHAKTI_CATALOG.length;
 
-      <p className="relative z-10 text-[11px] font-sans-ui tracking-[0.28em] text-[#C9A255] uppercase">
-        Kailāsa Sanctum · Sacred Shaiva Archive
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-8 sm:py-11 bg-[#03050C] text-[#F4EDE0] text-center overflow-hidden">
+      {/* Deep Pitch-Indigo Void Backdrop + Unobstructed 3D Wave-Monolith Stage */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 72% 52% at 50% 34%, rgba(16,25,52,0.44) 0%, rgba(5,8,18,0.88) 64%, #020308 100%)',
+        }}
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0">
+        <Suspense fallback={null}>
+          <CosmologicalMonolithHero universe="shiva" variant="splash" interactive />
+        </Suspense>
+      </div>
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-72 sm:h-80"
+        style={{
+          background:
+            'linear-gradient(180deg, transparent 0%, rgba(3,5,12,0.72) 48%, rgba(2,3,8,0.96) 100%)',
+        }}
+        aria-hidden="true"
+      />
+
+      <p className="pointer-events-none relative z-10 text-[11px] font-sans-ui tracking-[0.26em] text-[#C9A255] uppercase">
+        Kailāsa Resonance · Sacred Archive
       </p>
 
-      <div className="relative z-10 flex flex-col items-center space-y-6 max-w-md">
-        {/* Orbiting Cosmic Ring & Radial Aura Framing the Shivalinga Core */}
-        <div className="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72">
-          <div
-            className="pointer-events-none absolute -inset-12 rounded-full opacity-75"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(201,162,85,0.22) 0%, rgba(217,130,43,0.10) 42%, transparent 72%)',
-            }}
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -inset-4 rounded-full border border-[#C9A255]/25"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -inset-8 rounded-full border border-[#D9822B]/15"
-            aria-hidden="true"
-          />
-
-          <svg
-            viewBox="0 0 280 280"
-            className="pointer-events-none absolute inset-0 w-full h-full"
-            aria-hidden="true"
-          >
-            <circle
-              cx="140"
-              cy="140"
-              r="134"
-              fill="none"
-              stroke="#C9A255"
-              strokeOpacity="0.34"
-              strokeWidth="0.9"
-              strokeDasharray="3 5"
-            />
-            <circle cx="140" cy="6" r="2.4" fill="#D9822B" />
-            <circle cx="274" cy="140" r="1.8" fill="#E5C784" />
-            <circle cx="140" cy="274" r="2.2" fill="#C9A255" />
-          </svg>
-
-          <svg
-            viewBox="0 0 280 280"
-            className="pointer-events-none absolute inset-0 w-full h-full"
-            aria-hidden="true"
-          >
-            <circle
-              cx="140"
-              cy="140"
-              r="122"
-              fill="none"
-              stroke="#D9822B"
-              strokeOpacity="0.28"
-              strokeWidth="0.8"
-            />
-            <polygon
-              points="140,16 144,24 136,24"
-              fill="#C9A255"
-              fillOpacity="0.7"
-            />
-          </svg>
-
-          <div className="relative p-2 rounded-full border border-[#C9A255]/55 bg-[#0E111A]/90 shadow-[0_0_72px_rgba(201,162,85,0.28)]">
-            <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full overflow-hidden border border-[#C9A255]/75 bg-[#0B0D14]">
-              <img
-                src="/src/assets/images/opt/scene_shivling_core.webp"
-                alt="Monumental cosmic Shivalinga surrounded by astronomical orbits"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover scale-105"
-              />
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(circle, transparent 54%, rgba(11,13,20,0.88) 100%)',
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-[0.16em] text-[#F7E8C6]">
+      {/* Bottom Typographic Stage (Leaves Upper-Center Monolith 100% Unobstructed) */}
+      <div className="pointer-events-none relative z-10 flex flex-col items-center justify-end flex-1 pb-2 sm:pb-4 space-y-4 max-w-md">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-[0.16em] text-[#F7E8C6] [text-wrap:balance]">
             SHIV UNIVERSE
           </h1>
-          <p className="text-xs sm:text-sm font-sans-ui tracking-[0.2em] text-[#CEC5B4] uppercase">
-            Cosmic Garbhagṛha &amp; Bhojpatra Granthālaya
+          <p className="text-xs sm:text-sm font-sans-ui tracking-[0.18em] text-[#CEC5B4] uppercase">
+            Cosmic Spanda &amp; Bhojpatra Granthālaya
           </p>
           <p className="font-devanagari text-lg text-[#D9822B] pt-0.5">
             शिव ज्ञान ब्रह्माण्ड · ॐ नमः शिवाय
@@ -126,14 +58,14 @@ export function CosmicSplash({ onEnter }: CosmicSplashProps) {
         <button
           type="button"
           onClick={onEnter}
-          className="mt-2 min-h-[46px] px-10 py-3 rounded-full border border-[#C9A255] bg-[#161B29]/95 text-xs font-sans-ui font-semibold tracking-[0.18em] uppercase text-[#F4EDE0] hover:border-[#D9822B] hover:bg-[#D9822B] hover:text-[#0B0D14] transition-colors shadow-[0_8px_28px_rgba(201,162,85,0.22)] cursor-pointer"
+          className="pointer-events-auto mt-1 min-h-[46px] px-10 py-3 rounded-full border border-[#C9A255] bg-[#0B0F1C]/92 text-xs font-sans-ui font-semibold tracking-[0.18em] uppercase text-[#F4EDE0] hover:border-[#D9822B] hover:bg-[#D9822B] hover:text-[#0B0D14] transition-colors shadow-[0_8px_28px_rgba(201,162,85,0.22)] cursor-pointer"
         >
           Enter the Sanctum
         </button>
       </div>
 
-      <p className="relative z-10 text-[11px] font-sans-ui text-[#A6B0BE] tracking-wide">
-        35 Unique Granths · 36 Tattvas · 12 Jyotirlingas
+      <p className="pointer-events-none relative z-10 text-[11px] font-sans-ui text-[#A6B0BE] tracking-wide tabular-nums">
+        {totalGranths} Curated Granths · 36 Tattvas · 12 Jyotirlingas
       </p>
     </div>
   );

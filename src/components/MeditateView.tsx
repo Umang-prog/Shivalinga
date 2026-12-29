@@ -299,7 +299,7 @@ export function MeditateView({
   const activeBreathScale = timerActive ? BREATH_PHASES[phaseIdx].scale : 1;
 
   return (
-    <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
+    <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
       {/* Compact Header Banner + Clean Segmented Mode Switcher */}
       <header className="space-y-4">
         <div
@@ -556,7 +556,7 @@ export function MeditateView({
                     borderColor: `${visualPalette.border}47`,
                     backgroundColor: `${visualPalette.cardBgInner}E0`,
                   }}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border text-xs font-sans-ui font-medium text-[#CEC5B4] hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border text-xs font-sans-ui font-medium text-[#CEC5B4] hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset Count
                 </button>
@@ -568,7 +568,7 @@ export function MeditateView({
                     backgroundColor: `${visualPalette.border}24`,
                     color: visualPalette.goldMuted,
                   }}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border text-xs font-sans-ui font-medium hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border text-xs font-sans-ui font-medium hover:text-white cursor-pointer"
                 >
                   <Bell className="w-3.5 h-3.5" /> Sanctuary Bell
                 </button>
@@ -620,7 +620,7 @@ export function MeditateView({
                             setMantrasOpen(false);
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className={`min-h-[36px] px-3.5 rounded-full text-xs font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          className={`min-h-[38px] px-3.5 rounded-xl text-xs font-sans-ui font-medium whitespace-nowrap cursor-pointer transition-colors ${
                             isCurrent
                               ? 'bg-[var(--saffron)] text-[var(--saffron-ink)] font-semibold'
                               : 'border border-[var(--border-hairline)] text-[var(--gold)] hover:bg-[var(--gold-soft)]'
