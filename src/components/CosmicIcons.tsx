@@ -1,9 +1,5 @@
-import { Suspense, lazy, memo } from 'react';
+import { memo } from 'react';
 import { type UniverseId } from '../types/shiva';
-
-const SanctumAtmosphereCanvas = lazy(() =>
-  import('./SanctumAtmosphereCanvas').then((m) => ({ default: m.SanctumAtmosphereCanvas }))
-);
 
 /** Lightweight Shaiva / Shakta / Sangam cosmic emblems & universe-isolated backdrop */
 export const ShaivaMatrixEmblem = memo(function ShaivaMatrixEmblem({
@@ -117,11 +113,10 @@ const COSMIC_STARS: { cx: number; cy: number; r: number; o: number; alt?: boolea
   { cx: 84, cy: 86, r: 0.9, o: 0.6 },
 ];
 
-/** Cosmic Starfield, 3D Shivalinga Radial Aura, Particle Embers & Tactile Grain Backdrop */
+/** Static Cosmic Starfield & Tactile Grain Backdrop (zero background animation for smooth rendering) */
 export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
   mode = 'dark',
   universe = 'shiva',
-  active = true,
 }: {
   mode?: 'dark' | 'bhojpatra';
   universe?: UniverseId;
@@ -136,17 +131,12 @@ export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
           : 'rgba(201,162,85,0.12)';
     return (
       <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict] [transform:translateZ(0)]"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict]"
         style={{
           background: `radial-gradient(ellipse 80% 50% at 50% 8%, rgba(255,251,242,0.78), transparent 72%), radial-gradient(ellipse 65% 45% at 85% 92%, ${tintAccent}, transparent 68%), linear-gradient(180deg, #F3E8D2 0%, #ECE0C6 55%, #E3D3B3 100%)`,
         }}
         aria-hidden="true"
       >
-        {active && (
-          <Suspense fallback={null}>
-            <SanctumAtmosphereCanvas variant="sanctum" mode={mode} universe={universe} />
-          </Suspense>
-        )}
         <div className="sanctum-grain absolute inset-0" />
       </div>
     );
@@ -164,15 +154,15 @@ export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict] [transform:translateZ(0)]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict]"
       style={{ background: bgGradient }}
       aria-hidden="true"
     >
-      {/* Subtle Celestial Starfield Constellation & Orbital Hairlines */}
+      {/* Subtle Static Celestial Starfield Constellation & Orbital Hairlines */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full starfield-breathe"
+        className="absolute inset-0 w-full h-full opacity-70"
       >
         <circle cx="50" cy="18" r="34" fill="none" stroke={ringStroke1} strokeOpacity="0.065" strokeWidth="0.08" />
         <circle
@@ -196,11 +186,6 @@ export const StaticCosmicBackdrop = memo(function StaticCosmicBackdrop({
           />
         ))}
       </svg>
-      {active && (
-        <Suspense fallback={null}>
-          <SanctumAtmosphereCanvas variant="sanctum" mode={mode} universe={universe} />
-        </Suspense>
-      )}
       <div className="sanctum-grain absolute inset-0" />
     </div>
   );

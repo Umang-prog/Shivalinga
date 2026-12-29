@@ -1,8 +1,3 @@
-import { Suspense, lazy } from 'react';
-
-const SanctumAtmosphereCanvas = lazy(() =>
-  import('./SanctumAtmosphereCanvas').then((m) => ({ default: m.SanctumAtmosphereCanvas }))
-);
 
 interface CosmicSplashProps {
   onEnter: () => void;
@@ -27,9 +22,6 @@ export function CosmicSplash({ onEnter }: CosmicSplashProps) {
               'radial-gradient(circle at 50% 42%, rgba(11,13,20,0.38) 0%, rgba(11,13,20,0.88) 72%, #07090F 100%)',
           }}
         />
-        <Suspense fallback={null}>
-          <SanctumAtmosphereCanvas variant="splash" mode="dark" universe="shiva" />
-        </Suspense>
       </div>
 
       <p className="relative z-10 text-[11px] font-sans-ui tracking-[0.28em] text-[#C9A255] uppercase">
@@ -40,7 +32,7 @@ export function CosmicSplash({ onEnter }: CosmicSplashProps) {
         {/* Orbiting Cosmic Ring & Radial Aura Framing the Shivalinga Core */}
         <div className="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72">
           <div
-            className="pointer-events-none absolute -inset-12 rounded-full sanctum-aura-breathe"
+            className="pointer-events-none absolute -inset-12 rounded-full opacity-75"
             style={{
               background:
                 'radial-gradient(circle, rgba(201,162,85,0.22) 0%, rgba(217,130,43,0.10) 42%, transparent 72%)',
@@ -48,17 +40,17 @@ export function CosmicSplash({ onEnter }: CosmicSplashProps) {
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -inset-4 rounded-full border border-[#C9A255]/25 sanctum-aura-ripple"
+            className="pointer-events-none absolute -inset-4 rounded-full border border-[#C9A255]/25"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -inset-4 rounded-full border border-[#D9822B]/20 sanctum-aura-ripple-delayed"
+            className="pointer-events-none absolute -inset-8 rounded-full border border-[#D9822B]/15"
             aria-hidden="true"
           />
 
           <svg
             viewBox="0 0 280 280"
-            className="pointer-events-none absolute inset-0 w-full h-full cosmos-orbit-slow"
+            className="pointer-events-none absolute inset-0 w-full h-full"
             aria-hidden="true"
           >
             <circle
@@ -78,7 +70,7 @@ export function CosmicSplash({ onEnter }: CosmicSplashProps) {
 
           <svg
             viewBox="0 0 280 280"
-            className="pointer-events-none absolute inset-0 w-full h-full cosmos-orbit-reverse"
+            className="pointer-events-none absolute inset-0 w-full h-full"
             aria-hidden="true"
           >
             <circle

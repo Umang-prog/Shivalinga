@@ -600,7 +600,7 @@ export default function App() {
 
       {/* Compact Sticky Top Universe Switcher Bar (Three-Way Isolation: Shiv | Shakti | Sangam) */}
       <div
-        className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--dock-bg)] backdrop-blur-md"
+        className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--dock-bg)]"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 min-h-[46px]">

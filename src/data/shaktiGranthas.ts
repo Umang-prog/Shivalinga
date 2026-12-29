@@ -460,6 +460,87 @@ const BASE_SHAKTI_GRANTHAS: Grantha[] = [
   },
 ];
 
+function normalizeShaktiDisplayChapters(grantha: Grantha): Grantha {
+  const id = grantha.id;
+  const mapVerse = (v: Grantha['verses'][number]): Grantha['verses'][number] => {
+    const vid = v.id;
+    let dc: string | undefined;
+    if (id === 'saundarya-lahari') {
+      if (vid === 'sl-41') dc = 'आनन्दलहरी (श्लोक १–४१)';
+      else if (vid === 'sl-100' || v.chapter === 'सौन्दर्यलहरी (श्लोक ४२–९९)') {
+        dc = 'सौन्दर्यलहरी (श्लोक ४२–१००)';
+      }
+    } else if (id === 'lalita-sahasranama') {
+      if (vid === 'ls-dhyana' || vid === 'ls-1') {
+        dc = 'श्रीललितासहस्रनामस्तोत्रम् (ब्रह्माण्डपुराण उत्तरखण्ड)';
+      }
+    } else if (id === 'devi-mahatmyam') {
+      if (vid === 'dm-1-54' || vid === 'dm-1-59') dc = 'प्रथम चरित्र · मधु-कैटभ वध (अध्याय १)';
+      else if (vid === 'dm-5-14' || vid === 'dm-5-17' || vid === 'dm-5-21') {
+        dc = 'उत्तम चरित्र · देवीं प्रति दूतसंवादः (अध्याय ५)';
+      } else if (vid === 'dm-11-10' || vid === 'dm-11-54') {
+        dc = 'उत्तम चरित्र · नारायणी स्तुति (अध्याय ११)';
+      } else if (vid === 'dm-12-39') dc = 'द्वादश अध्याय · फलश्रुतिः (अध्याय १२)';
+    } else if (id === 'devi-gita') {
+      if (vid === 'dg-32-2') dc = 'अध्यायः ३२ · व्यष्टिसमष्टिरूपवर्णनम्';
+    } else if (id === 'kularnava-tantra') {
+      if (vid === 'kul-1-85') dc = 'प्रथम उल्लासः · जीवात्म-विवेक एवं तत्त्वज्ञान';
+      else if (vid === 'kul-9-41') dc = 'नवम उल्लासः · योग, अन्तर्यजन एवं कौलिक-लक्षण';
+    } else if (id === 'vamakesvarimata') {
+      if (vid.startsWith('vam-1-') || vid.startsWith('vam-p1-')) {
+        dc = 'प्रथमः पटलः · श्रीचक्रपीठिका एवं पूजनविधिः';
+      } else if (vid.startsWith('vam-2-') || vid.startsWith('vam-p2-')) {
+        dc = 'द्वितीयः पटलः · विद्या, नाद-तत्त्व एवं मन्त्रयोगः';
+      } else if (vid.startsWith('vam-3-') || vid.startsWith('vam-p3-')) {
+        dc = 'तृतीयः पटलः · मुद्रा-निरूपणम्';
+      } else if (vid.startsWith('vam-4-') || vid.startsWith('vam-p4-')) {
+        dc = 'चतुर्थः पटलः · अन्तर्याग एवं महाज्ञान-निरूपणम्';
+      } else if (vid.startsWith('vam-5-') || vid.startsWith('vam-p5-')) {
+        dc = 'पञ्चमः पटलः · संविद्-विश्रान्ति, जप एवं होम-उपदेशः';
+      }
+    } else if (id === 'karpuradi-stotram') {
+      dc = 'श्रीकर्पूरादिस्तोत्रम् (श्लोक १–२२)';
+    } else if (id === 'adya-stotram') {
+      dc = 'श्रीआद्यास्तोत्रम् (ब्रह्मयामल)';
+    } else if (id === 'annapurna-stotram') {
+      dc = 'श्रीअन्नपूर्णास्तोत्रम् (श्लोक १–१२)';
+    } else if (id === 'lalita-pancharatnam') {
+      dc = 'श्रीललितापञ्चरत्नम् (प्रातःस्मरणम् एवं फलश्रुतिः)';
+    } else if (id === 'devi-upanishad') {
+      dc = 'श्रीदेव्युपनिषद् (अथर्ववेदीय)';
+    } else if (id === 'bahvrica-upanishad') {
+      dc = 'बह्वृचोपनिषद् (ऋग्वेदीय)';
+    } else if (id === 'bhavanopanishad') {
+      dc = 'भावनोपनिषद् (अन्तर्यजन-श्रीचक्रविद्या)';
+    } else if (id === 'durga-suktam') {
+      dc = 'तैत्तिरीयारण्यकम् १०.१–१०.२ · दुर्गासूक्तम्';
+    } else if (id === 'medha-suktam') {
+      dc = 'तैत्तिरीयारण्यकम् १०.४०–१०.४२ · मेधासूक्तम्';
+    }
+    return dc ? { ...v, displayChapter: dc } : v;
+  };
+
+  const normalizedIds = new Set([
+    'saundarya-lahari',
+    'lalita-sahasranama',
+    'devi-mahatmyam',
+    'devi-gita',
+    'kularnava-tantra',
+    'vamakesvarimata',
+    'karpuradi-stotram',
+    'adya-stotram',
+    'annapurna-stotram',
+    'lalita-pancharatnam',
+    'devi-upanishad',
+    'bahvrica-upanishad',
+    'bhavanopanishad',
+    'durga-suktam',
+    'medha-suktam',
+  ]);
+  if (!normalizedIds.has(id)) return grantha;
+  return { ...grantha, verses: grantha.verses.map(mapVerse) };
+}
+
 export const SHAKTI_GRANTHAS: Grantha[] = buildModularGranthaCorpus({
   universe: 'shakti',
   baseGranthas: BASE_SHAKTI_GRANTHAS,
@@ -472,7 +553,7 @@ export const SHAKTI_GRANTHAS: Grantha[] = buildModularGranthaCorpus({
     SHAKTI_PAIR_LAKSHMI_SHRADDHA,
   ],
   chapterBatches: SHAKTI_CHAPTER_BATCHES,
-});
+}).map(normalizeShaktiDisplayChapters);
 
 export function getShaktiPrimaryRealmId(g: Grantha): ShaktiRealmId {
   return (g.primaryRealmId ?? 'sri-vidya') as ShaktiRealmId;

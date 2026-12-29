@@ -868,6 +868,95 @@ export const CORE_GRANTHAS: Grantha[] = ALL_RAW_GRANTHAS.map((g) => {
   };
 });
 
+const SHIVA_NORMALIZED_IDS = new Set([
+  'tantraloka',
+  'sivadristi',
+  'kamika-agama',
+  'siddha-siddhanta-paddhati',
+  'linga-purana',
+  'skanda-purana',
+  'vayu-purana',
+  'kurma-purana',
+  'shiva-purana',
+  'tirumantiram',
+]);
+
+function normalizeShivaDisplayChapters(granthaId: string, verses: ScriptureVerse[]): ScriptureVerse[] {
+  if (!SHIVA_NORMALIZED_IDS.has(granthaId)) return verses;
+  return verses.map((v) => {
+    const id = v.id;
+    let dc: string | undefined;
+
+    if (granthaId === 'tantraloka') {
+      if (id.startsWith('tl-1-') && !id.endsWith('-full')) {
+        dc = 'प्रथममाह्निकम् · सामान्यविज्ञानभेदप्रकाशनम्';
+      }
+    } else if (granthaId === 'sivadristi') {
+      if (!id.endsWith('-full')) {
+        if (id.startsWith('sd-1-')) dc = 'प्रथम आह्निकम् · शिवस्वरूप-शक्तित्रय-निरूपणम्';
+        else if (id === 'sd-2-1') dc = 'द्वितीय आह्निकम् · शब्दब्रह्म-पश्यन्ती-निरासः';
+        else if (id === 'sd-3-1') dc = 'तृतीय आह्निकम् · शक्ति-शिव-अभेद-निरूपणम्';
+        else if (id === 'sd-4-1') dc = 'चतुर्थ आह्निकम् · सर्वं सर्वात्मकम् (शिवता-निरूपणम्)';
+        else if (id === 'sd-5-1') dc = 'पञ्चम आह्निकम् · प्रमाण-प्रमेय-चिति-स्वातन्त्र्यम्';
+        else if (id === 'sd-6-1') dc = 'षष्ठ आह्निकम् · अन्यदर्शन-संवाद-शैवसिद्धान्त-मण्डनम्';
+        else if (id === 'sd-7-1') dc = 'सप्तम आह्निकम् · प्रत्यभिज्ञा-उपसंहार-वंशपरम्परा';
+      }
+    } else if (granthaId === 'kamika-agama') {
+      if (id === 'kam-1-1' || id === 'kam-1-6' || id === 'kam-1-10' || id === 'kam-1-rev' || id === 'kam-1-3-4') {
+        dc = 'पूर्वभागः · प्रथमः पटलः — तन्त्रावतारपटलः';
+      } else if (id === 'kam-2-1') {
+        dc = 'द्वितीयः पटलः · मन्त्रावतारपटलः';
+      } else if (id === 'kam-4-1') {
+        dc = 'चतुर्थः पटलः · अर्चनविधिः';
+      }
+    } else if (granthaId === 'siddha-siddhanta-paddhati') {
+      if (id.startsWith('ssp-1-') && !id.endsWith('-full')) {
+        dc = 'प्रथमोपदेशः · पिण्डोत्पत्तिः';
+      } else if (id === 'ssp-6-1' || id === 'ssp-6-2') {
+        dc = 'षष्ठोपदेशः · अवधूत-लक्षण एवं सिद्धमत';
+      }
+    } else if (granthaId === 'linga-purana') {
+      if (id === 'lp-1-1-4' || id === 'lp-1-7-10') {
+        dc = 'पूर्वभागः · प्रथमोऽध्यायः — लिङ्गोद्भवप्रतिज्ञावर्णनम्';
+      } else if (id === 'lp-1-17-5' || id === 'lp-1-17-10' || id === 'lp-1-17-16' || id === 'lp-1-17-25') {
+        dc = 'पूर्वभागः · सप्तदशोऽध्यायः — लिङ्गोद्भववर्णनम्';
+      }
+    } else if (granthaId === 'skanda-purana') {
+      if (id === 'skp-1-1' || id === 'skp-1-1-7' || id === 'skp-1-3' || id === 'skp-1-1-12' || id === 'skp-1-1-18') {
+        dc = 'माहेश्वर खण्ड · केदारखण्डः · प्रथमोऽध्यायः — पुराणप्रस्ताव एवं दक्षवृत्तान्तवर्णनम्';
+      }
+    } else if (granthaId === 'vayu-purana') {
+      if (id === 'vp-1-1-4' || id === 'vp-1-5-6') {
+        dc = 'पूर्वार्ध · प्रथमोऽध्यायः — अनुक्रमणिका';
+      } else if (id === 'vp-1-24-30' || id === 'vp-1-24-40') {
+        dc = 'पूर्वार्ध · चतुर्विंशोऽध्यायः — सर्वव्यापी महादेव एवं स्तुति';
+      }
+    } else if (granthaId === 'kurma-purana') {
+      if (id === 'kp-p-1-1') {
+        dc = 'पूर्वभागः · प्रथमोऽध्यायः — इन्द्रद्युम्नमोक्षवर्णनम्';
+      } else if (id === 'kp-u-1-1' || id === 'kp-u-1-4') {
+        dc = 'उत्तरभागः (ईश्वरगीता) · प्रथमोऽध्यायः — परमज्ञानप्रश्न एवं महादेवप्रादुर्भावः';
+      } else if (id === 'kp-u-2-1' || id === 'kp-u-2-12' || id === 'kp-u-2-3') {
+        dc = 'उत्तरभागः (ईश्वरगीता) · द्वितीयोऽध्यायः — आत्मज्ञानवर्णनम्';
+      }
+    } else if (granthaId === 'shiva-purana') {
+      if (id === 'sp-1-1') {
+        dc = 'विद्येश्वर संहिता · प्रथमोऽध्यायः — मुनिप्रश्नवर्णनम्';
+      } else if (id === 'sp-9-29' || id === 'sp-9-30' || id === 'sp-9-31') {
+        dc = 'विद्येश्वर संहिता · नवमोऽध्यायः — लिङ्गप्रादुर्भाव एवं शिवरात्रि महिमा';
+      }
+    } else if (granthaId === 'tirumantiram') {
+      if (id === 'tm-105' || id === 'tm-270' || id === 'tm-285') {
+        dc = 'முதல் தந்திரம் · प्रथम तन्त्रम् (उपदेश, प्रेम एवं ध्यान)';
+      } else if (id === 'tm-1823' || id === 'tm-2104') {
+        dc = 'सप्तम तन्त्रम् · शिवपूजा एवं हितोपदेशः';
+      }
+    }
+
+    return dc ? { ...v, displayChapter: dc } : v;
+  });
+}
+
 function mergeScholarlyAndBatchExpansions(g: Grantha): Grantha {
 
   const batchExtras = [
@@ -1113,13 +1202,14 @@ function mergeScholarlyAndBatchExpansions(g: Grantha): Grantha {
     'sivadristi': SIVADRISTI_EXPANSION,
   };
   const appendedExtras = batchExtrasById[g.id] ?? [];
-  const finalVerses =
+  const rawFinalVerses =
     appendedExtras.length > 0
       ? [
           ...combinedVerses,
           ...appendedExtras.filter((v) => !combinedVerses.some((existing) => existing.id === v.id)),
         ]
       : combinedVerses;
+  const finalVerses = normalizeShivaDisplayChapters(g.id, rawFinalVerses);
 
   const secondaryRealms = (g.additionalRealmIds ?? []).filter((id) => id !== g.realmId);
   const tamilMeta = TAMIL_GRANTHA_DISPLAY_META[g.id];

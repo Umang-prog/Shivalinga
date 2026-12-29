@@ -535,7 +535,7 @@ export function AstralSearchModal({ universe, onClose, onNavigate }: AstralSearc
         : `Shiv Index · ${SHIVA_CATALOG.length} Granths`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--canvas)]/98 backdrop-blur-md flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[var(--canvas)] flex flex-col">
       <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-3 space-y-4 border-b border-[var(--border-subtle)]">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-sans-ui text-[var(--gold)] font-semibold tracking-[0.14em]">

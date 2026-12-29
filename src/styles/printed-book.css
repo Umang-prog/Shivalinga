@@ -58,9 +58,11 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  container-type: size;
   display: flex;
   justify-content: center;
-  align-items: stretch;
+  align-items: center;
+  padding: 6px 6px 8px;
   overflow: hidden;
   overscroll-behavior-x: none;
   perspective: 1800px;
@@ -73,11 +75,16 @@
   }
 }
 
-/* 3D Spread Container — holds base resting sheet + single-gesture 3D turning leaf */
+/* 3D Spread Container — locked to the natural 2:3 proportion of the parchment manuscript frame */
 .printed-book-3d-spread {
   position: relative;
   width: 100%;
-  height: 100%;
+  max-width: 536px;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 2 / 3;
+  width: min(100cqw, calc(100cqh * 0.6667), 536px);
+  height: min(100cqh, calc(100cqw * 1.5), 804px);
   overflow: hidden;
   overscroll-behavior-x: none;
   transform-style: preserve-3d;
@@ -90,13 +97,7 @@
   touch-action: none;
 }
 
-@media (min-width: 640px) {
-  .printed-book-3d-spread {
-    max-width: 536px;
-  }
-}
-
-/* Shared Physical Sheet Shell — generous safe margins clear of double borders, corner flourishes & bottom lotus */
+/* Shared Physical Sheet Shell — proportional safe margins clear of double borders, corner flourishes & bottom lotus */
 .printed-sheet {
   position: relative;
   display: flex;
@@ -105,15 +106,17 @@
   height: 100%;
   overflow: hidden;
   contain: layout style paint;
-  padding: clamp(58px, 8.6vh, 76px) clamp(40px, 10.2vw, 56px) clamp(54px, 7.8vh, 68px);
-  box-shadow: inset 12px 0 22px -14px rgba(18, 10, 4, 0.22);
+  padding: 11% 10.5% 10%;
+  border-radius: 2px;
+  box-shadow:
+    inset 12px 0 22px -14px rgba(18, 10, 4, 0.22),
+    0 12px 32px rgba(0, 0, 0, 0.48);
 }
 
 @media (min-width: 640px) {
   .printed-sheet {
-    max-width: 536px;
     border-radius: 1px 3px 3px 1px;
-    padding: clamp(56px, 8.4vh, 74px) 58px clamp(52px, 7.8vh, 68px);
+    padding: 10.5% 10.5% 9.5%;
     box-shadow:
       inset 14px 0 24px -14px rgba(16, 9, 4, 0.26),
       inset -2px 0 4px -2px rgba(255, 248, 232, 0.14),
@@ -123,13 +126,14 @@
   }
 }
 
-/* AI-Generated Full-Bleed Parchment Frame Layer (static GPU-cached layer with floral corner borders) */
+/* Full-Bleed Parchment Frame Layer (exact 2:3 match with sheet so corners and lotuses never stretch) */
 .printed-sheet-art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
   user-select: none;
   transform: translateZ(0);

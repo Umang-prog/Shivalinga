@@ -564,7 +564,8 @@ export function BookPageReader({
       stageSize.width <= 0 ||
       stageSize.height <= 0 ||
       fontsLoadedTick === 0 ||
-      grantha.verses.length === 0
+      grantha.verses.length === 0 ||
+      grantha.verses.length > 300
     ) {
       return;
     }
@@ -1231,7 +1232,17 @@ export function BookPageReader({
                       ? grantha.verses.length === 0
                         ? 'Pending Import / Bibliographic Only'
                         : `Cover Page · ${totalFolioPages} Folios`
-                      : `p. ${displayPage.folioNumber}/${totalFolioPages} · Ch. ${toRomanChapter(
+                      : `p. ${displayPage.folioNumber}/${totalFolioPages} · ${
+                          grantha.id === 'tantraloka' || grantha.id === 'sivadristi'
+                            ? 'Āhnika'
+                            : grantha.id === 'kamika-agama' || grantha.id === 'vamakesvarimata'
+                              ? 'Paṭala'
+                              : grantha.id === 'kularnava-tantra'
+                                ? 'Ullāsa'
+                                : grantha.id === 'siddha-siddhanta-paddhati'
+                                  ? 'Upadeśa'
+                                  : 'Ch.'
+                        } ${toRomanChapter(
                           displayPage.chapterIdx + 1
                         )} · ${displayPage.chapterTitle}`}
                   </p>

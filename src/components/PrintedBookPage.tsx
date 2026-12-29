@@ -631,7 +631,17 @@ function buildPrintedHeaderElement(
     kicker.style.fontSize = '10.5px';
     kicker.style.lineHeight = '1.3';
     kicker.style.marginBottom = '2px';
-    kicker.textContent = `✧ अध्याय ${toDevanagariDigitsStr(String(chapterIdx + 1))} ✧`;
+    const unitLabel =
+      grantha.id === 'tantraloka' || grantha.id === 'sivadristi'
+        ? 'आह्निक'
+        : grantha.id === 'kamika-agama' || grantha.id === 'vamakesvarimata'
+          ? 'पटल'
+          : grantha.id === 'kularnava-tantra'
+            ? 'उल्लास'
+            : grantha.id === 'siddha-siddhanta-paddhati'
+              ? 'उपदेश'
+              : 'अध्याय';
+    kicker.textContent = `✧ ${unitLabel} ${toDevanagariDigitsStr(String(chapterIdx + 1))} ✧`;
     chFrame.appendChild(kicker);
 
     const chTitle = document.createElement('h2');
@@ -1033,11 +1043,11 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
             /* ==================== 1ST PAGE: SERENE TITLE & CHAPTER I COVER ==================== */
             <div
               key="printed-cover"
-              className="h-full w-full flex flex-col items-center justify-between text-center pt-0.5 pb-4 sm:pb-5"
+              className="h-full w-full flex flex-col items-center justify-center gap-2.5 sm:gap-4 text-center py-1"
             >
-              <div className="space-y-1 w-full">
+              <div className="space-y-0.5 sm:space-y-1 w-full">
                 <div
-                  className="pb-font-deva-display text-[31px] sm:text-[35px] leading-none font-bold opacity-90"
+                  className="pb-font-deva-display text-[26px] sm:text-[34px] leading-none font-bold opacity-90"
                   style={{ color: 'var(--pb-ink-title)' }}
                 >
                   ॐ
@@ -1047,7 +1057,7 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
                 </div>
 
                 <h1
-                  className="pb-font-deva-display font-bold text-[24px] sm:text-[30px] leading-[1.16] pt-0.5 px-3 text-balance"
+                  className="pb-font-deva-display font-bold text-[20px] sm:text-[28px] leading-[1.18] pt-0.5 px-2 text-balance"
                   style={{ color: 'var(--pb-ink-title)' }}
                 >
                   {displaySanskritTitle}
@@ -1058,32 +1068,40 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
                   style={{ color: 'var(--pb-muted)' }}
                 >
                   <span className="h-[0.5px] flex-1 min-w-[12px] bg-current opacity-45" />
-                  <span className="pb-font-latin-display text-[10.5px] sm:text-[11.5px] tracking-[0.16em] uppercase font-semibold text-center leading-tight text-balance">
+                  <span className="pb-font-latin-display text-[10px] sm:text-[11.5px] tracking-[0.14em] uppercase font-semibold text-center leading-tight text-balance">
                     {grantha.title}
                   </span>
                   <span className="h-[0.5px] flex-1 min-w-[12px] bg-current opacity-45" />
                 </div>
 
                 <p
-                  className="pb-font-deva-body text-[11px] sm:text-[12px] leading-snug px-2"
+                  className="pb-font-deva-body text-[10px] sm:text-[11.5px] leading-snug px-2"
                   style={{ color: 'var(--pb-muted)' }}
                 >
                   {coverColophon}
                 </p>
               </div>
 
-              <div className="w-full space-y-1">
+              <div className="w-full space-y-0.5 sm:space-y-1">
                 <div className="opacity-70">
                   <LotusScrollDivider wide />
                 </div>
                 <p
-                  className="pb-font-deva-body text-[11px] sm:text-[12px] pt-0.5"
+                  className="pb-font-deva-body text-[10.5px] sm:text-[12px] pt-0.5"
                   style={{ color: 'var(--pb-ornament)' }}
                 >
-                  ❖ प्रथम अध्यायः ❖
+                  {grantha.id === 'tantraloka' || grantha.id === 'sivadristi'
+                    ? '❖ प्रथम आह्निकम् ❖'
+                    : grantha.id === 'kamika-agama' || grantha.id === 'vamakesvarimata'
+                      ? '❖ प्रथमः पटलः ❖'
+                      : grantha.id === 'kularnava-tantra'
+                        ? '❖ प्रथम उल्लासः ❖'
+                        : grantha.id === 'siddha-siddhanta-paddhati'
+                          ? '❖ प्रथमोपदेशः ❖'
+                          : '❖ प्रथम अध्यायः ❖'}
                 </p>
                 <h2
-                  className="pb-font-deva-display font-semibold text-[18px] sm:text-[22px] leading-[1.26] px-2 text-balance"
+                  className="pb-font-deva-display font-semibold text-[15.5px] sm:text-[21px] leading-[1.24] px-2 text-balance"
                   style={{ color: 'var(--pb-ink-title)' }}
                 >
                   {firstChapterTitle || displaySanskritTitle}
@@ -1093,12 +1111,12 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
                 </div>
               </div>
 
-              <div className="w-full flex flex-col items-center gap-1.5">
-                <div className="w-full max-w-[230px] sm:max-w-[264px] h-[142px] sm:h-[168px] flex items-center justify-center">
+              <div className="w-full flex flex-col items-center gap-1">
+                <div className="w-full max-w-[180px] sm:max-w-[248px] h-[108px] sm:h-[156px] flex items-center justify-center">
                   <CoverPlateArtwork src={coverArt.src} alt={coverArt.alt} />
                 </div>
                 <p
-                  className="pb-font-deva-body text-[9.5px] sm:text-[10.5px] tracking-wide opacity-80"
+                  className="pb-font-deva-body text-[9px] sm:text-[10.5px] tracking-wide opacity-80"
                   style={{ color: 'var(--pb-muted)' }}
                 >
                   {coverArt.caption}
@@ -1169,7 +1187,17 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
                     >
                       <span className="h-[0.6px] flex-1 bg-current opacity-55" />
                       <p className="pb-font-deva-body text-[10.5px] leading-[1.3] shrink-0">
-                        ✧ अध्याय {toDevanagariDigitsStr(String(page.chapterIdx + 1))} ✧
+                        ✧{' '}
+                        {grantha.id === 'tantraloka' || grantha.id === 'sivadristi'
+                          ? 'आह्निक'
+                          : grantha.id === 'kamika-agama' || grantha.id === 'vamakesvarimata'
+                            ? 'पटल'
+                            : grantha.id === 'kularnava-tantra'
+                              ? 'उल्लास'
+                              : grantha.id === 'siddha-siddhanta-paddhati'
+                                ? 'उपदेश'
+                                : 'अध्याय'}{' '}
+                        {toDevanagariDigitsStr(String(page.chapterIdx + 1))} ✧
                       </p>
                       <span className="h-[0.6px] flex-1 bg-current opacity-55" />
                     </div>
@@ -1273,7 +1301,7 @@ export const PrintedBookPage = React.memo(function PrintedBookPage({
                               lineHeight: t.sanskritLh,
                               color: 'var(--pb-ink)',
                             }}
-                            className={`pb-font-deva-body font-medium whitespace-pre-line break-words [overflow-wrap:anywhere] ${
+                            className={`pb-font-deva-body font-medium whitespace-pre-line break-words ${
                               useBoxDropCap
                                 ? 'flow-root text-left'
                                 : translated
